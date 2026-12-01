@@ -415,7 +415,7 @@ def square(im, bb):
 
 TOOLN = {"spatial_focus": "SCOPE", "baseline_prior": "zero-shot prior", "focused_vqa": "focused VQA",
          "retrieval": "ecological retrieval", "genus_identification": "genus identification"}
-RH, IS, GAPR, LEG = 1.98, 1.78, 0.1, 0.36
+RH, IS, GAPR, LEG = 1.92, 1.74, 0.08, 0.34
 FH = 4 * RH + 3 * GAPR + LEG
 fig = plt.figure(figsize=(W, FH), layout="none")
 base = fig.add_axes([0, 0, 1, 1]); base.set_xlim(0, W); base.set_ylim(0, FH); base.axis("off")
