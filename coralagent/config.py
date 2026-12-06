@@ -1,4 +1,4 @@
-"""Paths, models, prices and budget caps for the v13 revision runs.
+"""Paths, models, prices and budget caps for the revision runs.
 
 Everything here is fixed by the pre-registered protocol (PROTOCOL.md). Budget caps can
 be tightened (never raised) by control/CONTROL.json.
@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 ROOT = Path(os.environ.get("CORAL_ROOT", str(REPO / "workdir")))   # data + run state (see README)
 
 DATA = ROOT / "data"
-IMAGES = DATA / "images"                       # the 500 bank images, byte-identical to v12 inputs
+IMAGES = DATA / "images"                       # the 500 bank images, byte-identical to the submitted version's inputs
 CORALVQA_JSONL = DATA / "data" / "CoralVQA_train.jsonl"
 BANK_CSV = DATA / "outputs" / "active_pilot_500images_v12_TRACE_bank500_q6.csv"
 V12_BASELINES = DATA / "outputs" / "baselines"
@@ -35,7 +35,7 @@ GPT41 = os.environ.get("CORAL_GPT41_MODEL", "gpt-4.1")
 GROK = os.environ.get("CORAL_GROK_MODEL", "grok-4.3")
 GEMMA = os.environ.get("CORAL_GEMMA_MODEL", "google/gemma-4-31B-it")
 
-# v13 fix 1: output budget for GPT-5 tool / finalizer / repair / agent calls.
+# Output budget for GPT-5 tool / finalizer / repair / agent calls.
 GPT5_V13_EFFORT = "low"
 GPT5_V13_MIN_OUTPUT = 2000
 

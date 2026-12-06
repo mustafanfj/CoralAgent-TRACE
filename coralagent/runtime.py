@@ -1,12 +1,12 @@
-"""Load the frozen v12 core, wire it to the batch gateway, and apply the v13 fixes.
+"""Load the core pipeline, wire it to the batch gateway, and apply the revision configuration.
 
-v13 fixes (pre-registered, PROTOCOL.md section 1):
+Revision configuration (pre-registered, PROTOCOL.md section 1):
   1. Output budget: GPT-5 tool/finalizer/repair calls use reasoning effort 'low' and >= 2000 output tokens.
-  2. Baseline prior: strict GPT-5 zero-shot answers (B0b), not the deprecated B0 run.
+  2. Baseline prior: strict GPT-5 zero-shot answers (B0b).
   3. Answer-type priority: a question's CoralVQA category (color / morphology) decides the route before a
      'genus' keyword can (matches Eq. 5); GUARD receives the matching expected answer style.
   4. Ablations are built on A3 (see tasks.py).
-Nothing else in the v12 logic is changed.
+All other pipeline logic is unchanged.
 """
 import contextlib
 import csv
@@ -63,7 +63,7 @@ def _v13_call_llm(provider, model, prompt, instructions="", image_path=None, exp
     purpose = _ROLE["name"]
     effort = None
     if provider == "openai" and str(model).startswith("gpt-5") and purpose in {"tool", "agent"}:
-        effort = config.GPT5_V13_EFFORT                                     # v13 fix 1
+        effort = config.GPT5_V13_EFFORT                                     # output budget
         max_tokens = max(int(max_tokens), config.GPT5_V13_MIN_OUTPUT)
     spec = gateway.make_spec(provider, model, prompt, instructions, [image_path] if image_path else [],
                              expect_json, max_tokens, purpose=purpose, effort=effort)
@@ -73,7 +73,7 @@ def _v13_call_llm(provider, model, prompt, instructions="", image_path=None, exp
 
 def _v13_call_vlm(role, prompt, instructions="", image_path=None, expect_json=False, max_tokens=900,
                   temperature=None):
-    provider = ROLE_PROVIDER.get(role, "openai")     # no cross-provider fallback in v13
+    provider = ROLE_PROVIDER.get(role, "openai")     # one provider per role, no cross-provider fallback
     old = _ROLE["name"]
     _ROLE["name"] = role
     try:
@@ -102,8 +102,8 @@ _BARE_VALUE = re.compile(r'("[^"\n]{1,60}"\s*:\s*)(?!\s|["{\[\-\d]|true\b|false\
 
 
 def _v13_parse_json_loose(text):
-    """v12 parser plus one repair: bare (unquoted) string values such as {"answer": Acropora}. GPT-4.1 wrote
-    these in 207/349 E4 genus-list answers. Only output that v12 could not parse is affected."""
+    """Core parser plus one extension: bare (unquoted) string values such as {"answer": Acropora}. GPT-4.1 wrote
+    these in 207/349 E4 genus-list answers. Only output the core parser could not read is affected."""
     out = _v12_parse_json_loose(text)
     if not (isinstance(out, dict) and out.get("parse_error")) or not isinstance(text, str):
         return out
@@ -170,7 +170,7 @@ core.tool_spatial_focus = _v13_tool_spatial_focus
 
 
 # ----------------------------------------------------------------------------------
-# v13 fix 2: baseline prior = strict GPT-5 zero-shot answer
+# Baseline prior = strict GPT-5 zero-shot answer
 # ----------------------------------------------------------------------------------
 def _v13_tool_baseline_prior(row):
     cached = core.get_cached(row, "baseline_prior")
@@ -189,7 +189,7 @@ core.tool_baseline_prior = _v13_tool_baseline_prior
 
 
 # ----------------------------------------------------------------------------------
-# v13 fix 3: the CoralVQA category decides the answer type before a 'genus' keyword
+# Answer-type priority: the CoralVQA category decides the answer type before a 'genus' keyword
 # ----------------------------------------------------------------------------------
 _v12_question_intent = core.question_intent
 

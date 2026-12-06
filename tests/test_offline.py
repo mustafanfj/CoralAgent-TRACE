@@ -29,7 +29,7 @@ def main() -> None:
     assert len(runtime.PRIOR) >= 590, "strict GPT-5 prior for images 1-100"
     print("bank, splits, prior: OK")
 
-    # fix 3: colour questions mentioning a genus no longer route to the genus tool
+    # answer-type priority: colour questions mentioning a genus route by answer type, not to the genus tool
     col = df[(df["question_type"] == "color_visual") & df["question"].str.lower().str.contains("genus")]
     n_v12 = sum(runtime.v12_question_intent(r)["asks_genus"] for _, r in col.iterrows())
     n_v13 = sum(runtime.core.question_intent(r)["asks_genus"] for _, r in col.iterrows())
@@ -42,7 +42,7 @@ def main() -> None:
     assert n_task == 412 and lab.count("visible_bleaching") == 66 and lab.count("no_visible_bleaching") == 346
     print("visible-bleaching labels: 412 questions, 66 positive, 346 negative: OK")
 
-    # request settings: fix 1 for tools, strict baseline unchanged
+    # request settings: revision output budget for tools, strict baseline unchanged
     store = Store(); gateway.STORE = store; gateway.PENDING.clear()
     row = rs["E0"].iloc[0]
     for fn in (lambda: tasks.trace(row, "A3v13_trace"), lambda: tasks.strict_gpt5(row, "t")):

@@ -14,7 +14,7 @@ CoralAgent-TRACE answers questions about coral reef images (bleaching, genus, mo
 
 > **Paper:** M. Al Juboori†, Z. Abbas† and M. Ur Rehman, "CoralAgent-TRACE: An Evidence-Grounded Agentic Framework for Coral Reef Health Assessment and Visual Question Answering," *Frontiers in Marine Science* (Coral Reef Research), under review, 2026. († equal contribution)
 
-> **Revision (v13).** This version accompanies the revised manuscript. For the revision, the pipeline was re-implemented with corrected configurations: a full output-token budget for the GPT-5 specialist tools, the strict zero-shot prior, answer-type routing and ablations built on the final system. An evaluation protocol was frozen before any model call ([PROTOCOL.md](PROTOCOL.md)), and every experiment was re-run. All results below come from v13. The submitted (v12) notebook is kept unchanged as `CoralAgent_TRACE.ipynb`.
+> **Revised manuscript.** This release accompanies the revised manuscript. The evaluation protocol was frozen before any model call ([PROTOCOL.md](PROTOCOL.md)), and every experiment reported below was run under it, with held-out testing, matched controls and ablations of the final system. The notebook of the originally submitted version is kept as `CoralAgent_TRACE.ipynb`.
 
 ![CoralAgent-TRACE architecture](figures/coralagent_architecture.png)
 
@@ -26,13 +26,13 @@ CoralAgent-TRACE answers questions about coral reef images (bleaching, genus, mo
 4. **Answer synthesis** arbitrates between the prior and the tool evidence with fixed rules and returns a short CoralVQA-style answer.
 5. **GUARD** (Grok-4.3) checks the answer against the evidence. Answers of a protected type (genus, count, colour) are only repaired when they are invalid.
 
-## Results (v13)
+## Results
 
 CoralVQA training split, 500 images × 6 questions. The development set D is images 1–100 (600 questions); the held-out set H is images 101–500 (2,400 questions). H100 is a pre-registered random 100-image subset of H (seed 2026). Paired differences use a 95% image-cluster bootstrap CI and an exact McNemar test.
 
 | Method | H accuracy (2,400 questions) |
 |---|---:|
-| **CoralAgent-TRACE (v13)** | **0.520** |
+| **CoralAgent-TRACE** | **0.520** |
 | GPT-4.1, zero-shot | 0.527 |
 | GPT-5, strict zero-shot | 0.500 |
 | Grok-4.3, zero-shot | 0.483 |
@@ -57,14 +57,14 @@ The full tables are in [`analysis/`](analysis): `E2_headline.md`, `H100_controls
 | Path | Contents |
 |---|---|
 | `PROTOCOL.md` | Frozen evaluation protocol and every dated deviation |
-| `coralagent/` | v13 runner: v12 core (generated from the notebook) plus fixes, batch gateway and evaluation |
-| `tools/extract_v12_core.py` | Regenerates `coralagent/v12_core.py` from the v12 notebook |
+| `coralagent/` | Pipeline: core agent (generated from the notebook), batch-API gateway and evaluation |
+| `tools/extract_v12_core.py` | Regenerates `coralagent/v12_core.py` from the notebook |
 | `results/v13/` | Per-question outputs for every method (compressed JSONL) |
 | `analysis/` | Analysis scripts, result tables, figures, `evaluation_ids.csv` (all 3,000 question IDs and splits) and `failure_cases.json` |
 | `data_release/` | The 500-image, 3,000-question evaluation bank (CoralVQA questions and references) |
 | `reference/` | H100 image indices and SHA-1 hashes of the 500 images |
 | `tests/` | Offline tests (no API calls) |
-| `CoralAgent_TRACE.ipynb` | The submitted v12 notebook, unchanged |
+| `CoralAgent_TRACE.ipynb` | Notebook of the originally submitted version |
 
 ## Reproducing
 

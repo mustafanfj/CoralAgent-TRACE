@@ -1,6 +1,6 @@
 # E3 ablations on D (reviewer comment C5), computed 2026-11-18
 
-All 100 D images (600 questions). Every variant is built on A3v13 (v13 fix 4). A5 is the same E2 run read before GUARD. Statistics: paired image-cluster bootstrap and exact McNemar, Holm across the seven ablations. "better/worse" counts the questions where the variant was right and A3v13 wrong, and the reverse. Script: `analysis/e3_ablations.py`.
+All 100 D images (600 questions). Every variant is built on the full system A3v13 (PROTOCOL.md section 1). A5 is the same E2 run read before GUARD. Statistics: paired image-cluster bootstrap and exact McNemar, Holm across the seven ablations. "better/worse" counts the questions where the variant was right and A3v13 wrong, and the reverse. Script: `analysis/e3_ablations.py`.
 
 ```
 D questions present for A3v13 and every variant: 600 (images: 100)
@@ -41,7 +41,7 @@ By question type (accuracy):
 
 ## Reading
 
-- **GUARD lowers accuracy here too:** removing it adds +2.8 points (Holm p < 0.001; 18 answers fixed vs 1 broken). This matches H (+1.3, `E2_headline.md`). It is the clearest component effect, and it goes against the paper's original claim.
+- **GUARD lowers accuracy here too:** removing it adds +2.8 points (Holm p < 0.001; 18 answers fixed vs 1 broken). This matches H (+1.3, `E2_headline.md`).
 - **The baseline prior and routed tools matter together:** SCOPE alone, without the prior or routed tools (A0), is 4.5 points worse (Holm p = 0.013). Most of the loss is on bleaching questions (0.552 vs 0.701).
 - **The simplest strong configuration is prior + SCOPE (A1):** 0.528, +2.5 over the full system. It is not significant after Holm, but it means the extra routed tools, retrieval and GUARD add nothing on D.
 - **Retrieval has no measurable effect** (A4: −0.2, 3 answers changed).

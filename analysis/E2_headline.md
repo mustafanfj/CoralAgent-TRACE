@@ -21,7 +21,7 @@ Scoring: v12 `quick_semantic_score` (binary on this data). Statistics follow PRO
 | vs Grok-4.3 | +0.038 | +0.015 to +0.060 | 380/289 | 0.0005 |
 | vs no GUARD (A5) | −0.013 | −0.021 to −0.006 | 21/53 | 0.0003 |
 
-The secondary p-values still need Holm correction across the full family of tests once E4–E7a are in.
+Holm-adjusted p-values for the secondary comparisons are in `H100_controls.md`.
 
 ## By question type on H (A3v13)
 

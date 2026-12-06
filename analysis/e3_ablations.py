@@ -1,6 +1,6 @@
 """E3 ablations on D (reviewer comment C5): each variant vs the full system A3v13 on the same D questions.
 
-All variants are built on A3v13 (v13 fix 4). A5 (answer before GUARD) is derived from the E2 run.
+All variants are built on the full system A3v13 (PROTOCOL.md section 1). A5 (answer before GUARD) is derived from the E2 run.
 Statistics: paired image-cluster bootstrap + exact McNemar, Holm across the ablation family.
 """
 import gzip
