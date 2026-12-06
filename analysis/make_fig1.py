@@ -17,8 +17,8 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 from PIL import Image  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "figures", "fig1_assets")    # icon sprite sheets + example coral images
-CORAL = SRC
+SRC = os.path.join(HERE, "figures", "fig1_assets")    # the authors' icon sprite sheets
+CORAL = os.path.join(HERE, "..", "reports", "trace_images")  # CoralVQA photos; create with: python -m coralagent.run stage IMG
 OUT = os.path.join(HERE, "figures")
 
 fams = {f.name for f in font_manager.fontManager.ttflist}
@@ -132,6 +132,10 @@ COL = {"scope": ("#e6f3fc", "#4fa3d8"), "prior": ("#fde8f1", "#d9578e"), "ledger
        "guard": ("#f2f2f2", "#9a9a9a"), "out": ("#e5edfc", "#4f78d8")}
 
 # input
+_need = [os.path.join(CORAL, f) for f in ("34004160101.jpg", "37006068001.jpg", "30013056001.jpg")]
+if not all(map(os.path.exists, _need)):
+    raise SystemExit("Coral photos not found in reports/trace_images/. Run `python -m coralagent.run setup-images` "
+                     "and then `python -m coralagent.run stage IMG` (no API calls).")
 imgs = [Image.open(os.path.join(CORAL, f)).convert("RGBA") for f in ("34004160101.jpg", "37006068001.jpg", "30013056001.jpg")]
 for k, im in enumerate(imgs[::-1]):
     s = min(im.size); im = im.crop((0, 0, s, s))

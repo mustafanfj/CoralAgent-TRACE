@@ -312,6 +312,8 @@ def write_bad_responses(stage: str, store: Store, examples: int = 4) -> str:
 def run_stage(stage: str, dry_run: bool = False, max_rounds: int = 30) -> Dict[str, Any]:
     ctrl = config.load_control()
     allowed = stage in (ctrl.get("allowed_stages") or []) or ((ctrl.get("stages") or {}).get(stage) or {}).get("allow")
+    if stage == "IMG":                                  # no API calls: export figure images only
+        return export_trace_images(stage)
     if not dry_run and not allowed and not MOCK["on"]:
         raise SystemExit(f"Stage {stage} is not allowed by control/CONTROL.json (allowed: {ctrl.get('allowed_stages')}).")
     store = Store()
@@ -401,6 +403,32 @@ def run_stage(stage: str, dry_run: bool = False, max_rounds: int = 30) -> Dict[s
     export(store)
     write_stage_report(stage, store, summary)
     (config.REPORTS / f"{stage}_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
+    return summary
+
+
+def export_trace_images(stage: str) -> Dict[str, Any]:
+    """Copy the images listed in analysis/trace_cases.json, downscaled, to reports/trace_images/ (no API calls)."""
+    from PIL import Image, ImageOps
+    spec = json.loads((config.REPO / "analysis" / "trace_cases.json").read_text())
+    ids = {str(c["image_id"]) for c in spec["figure_cases"]} | {str(i) for i in spec.get("extra_image_ids", [])}
+    df = runtime.load_bank()
+    out = config.REPORTS / "trace_images"
+    out.mkdir(parents=True, exist_ok=True)
+    done, missing = [], []
+    for iid in sorted(ids):
+        paths = sorted({p for p, i in zip(df["local_image_path"], df["image_id"].astype(str)) if i == iid})
+        if not paths or not Path(paths[0]).exists():
+            missing.append(iid)
+            continue
+        im = ImageOps.exif_transpose(Image.open(paths[0])).convert("RGB")
+        w, h = im.size
+        im.thumbnail((1400, 1400))
+        im.save(out / f"{iid}.jpg", quality=90)
+        done.append({"image_id": iid, "original_size": [w, h], "file": f"{iid}.jpg"})
+    summary = {"stage": stage, "rounds": [], "stopped": None, "exported": done, "missing": missing}
+    (out / "index.json").write_text(json.dumps(summary, indent=2))
+    (config.REPORTS / f"{stage}_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    log(f"[{stage}] exported {len(done)} images, missing {missing}")
     return summary
 
 

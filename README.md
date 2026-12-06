@@ -46,10 +46,11 @@ CoralVQA training split, 500 images × 6 questions. The development set D is ima
 ![Selective accuracy](analysis/figures/fig_selective_accuracy.png)
 
 - **Ablations on D:** the prior with SCOPE and answer-type routing carries the gain; keeping only the crop, without the prior and routed tools, costs 4.5 points. GUARD is a conservative auditor: it changes 5% of answers, never overrides a valid genus, count or colour answer, and makes errors visible. Reading answers before verification is 1.3 points higher on H.
-- **Visible bleaching:** TRACE is the most precise screener tested (specificity 0.864, answered-only accuracy 0.784). Sensitivity (0.333) is the main limitation, addressed by evidence-based referral.
+- **Scoring robustness:** with exact-match scoring only (no partial credit), TRACE's lead over strict GPT-5 holds at +2.2 points (p = 0.004), and 92.3% of its correct answers are exact matches (76.4% for GPT-4.1 and Grok-4.3).
+- **Visible bleaching:** TRACE is the most precise screener tested (specificity 0.864, answered-only accuracy 0.784). Its operating point is adjustable from the stored evidence: flagging a case when any evidence source sees bleaching raises sensitivity to 0.647, and evidence-based referral catches 33 of 51 bleached cases while 82.7% of the accepted answers are correct.
 - **Genus list:** the closed list does not help any model, so the gains do not come from narrowing the answer space. Results are limited to the CoralVQA benchmark.
 
-The full tables are in [`analysis/`](analysis): `E2_headline.md`, `H100_controls.md`, `E3_ablations.md`, `E4_genus.md`, `E8_judge.md`, `E8b_agreement.md` and `Remaining_analyses.md`.
+The full tables are in [`analysis/`](analysis): `E2_headline.md`, `H100_controls.md`, `E3_ablations.md`, `E4_genus.md`, `E8_judge.md`, `E8b_agreement.md`, `Remaining_analyses.md` and `R2_analyses.md` (scoring robustness and bleaching operating points).
 
 ## Repository contents
 
@@ -76,6 +77,9 @@ pip install -r requirements.txt
 python analysis/e2_headline.py
 python analysis/h100_controls.py
 python analysis/make_figures.py
+python analysis/r2_analyses.py              # scoring robustness, bleaching operating points
+python analysis/make_manuscript_figures.py  # manuscript figures m02-m11 (m11 needs the photos, see stage IMG below)
+python analysis/make_fig1.py                # Figure 1, architecture (needs the photos, see stage IMG below)
 
 # Re-running the experiments (batch APIs; costs money)
 mkdir -p workdir/data/data workdir/data/outputs
@@ -83,6 +87,7 @@ cp data_release/*.csv workdir/data/outputs/
 # place CoralVQA_train.jsonl from the dataset in workdir/data/data/
 cp .env.example .env              # fill in OPENAI_API_KEY and XAI_API_KEY; never commit it
 python -m coralagent.run setup-images      # downloads the 500 images and checks their hashes
+python -m coralagent.run stage IMG         # no API calls: copies the photos used in Figures 1 and 11 to reports/
 python -m coralagent.run stage E1 --dry-run
 python -m coralagent.run stage E1
 ```
